@@ -1,0 +1,32 @@
+// use prisma-8
+
+enum Role {
+  JUDGE
+  ORGANIZER
+  PARTICIPANT
+}
+
+model User {
+  id        Int                @id @default(autoincrement())
+  email     String             @unique
+  username  String?
+  name      String?
+  createdAt DateTime           @default(now()) @onCreate(now())
+  role      Role               @default(PARTICIPANT)
+  updatedAt temporal.UpdatedAt
+}
+
+
+
+model Tournament {
+  id              Int         @id @default(autoincrement())
+  organizerId     Int
+  judgeId         Int
+  participantId   Int
+  title           String      @unique
+  organizer       User        @relation(fields: [organizerId], references: [id])
+  judge           User        @relation(fields: [judgeId], references: [id])
+  participants    User[]      @relation(fields: [participantId], references: [id])
+
+  @@unique[organizerId, judgeId, participantId]
+}
