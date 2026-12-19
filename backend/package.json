@@ -21,7 +21,7 @@
   "devDependencies": {
     "@prisma/cli-engine": "^0.10.4",
     "@types/node": "^26.6.10",
-    "nodemon": "^3.1.14",
+    "nodemon": "^3.1.11",
     "prisma": "^8.0.0-rc.35"
   }
 }

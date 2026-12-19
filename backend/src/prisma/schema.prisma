@@ -14,19 +14,34 @@ model User {
   createdAt DateTime           @default(now()) @onCreate(now())
   role      Role               @default(PARTICIPANT)
   updatedAt temporal.UpdatedAt
+
+  organizedTournaments Tournament[]            @relation("TournamentOrganizer")
+  judgedTournaments    Tournament[]            @relation("TournamentJudge")
+  participations       TournamentParticipant[]
 }
-
-
 
 model Tournament {
-  id              Int         @id @default(autoincrement())
-  organizerId     Int
-  judgeId         Int
-  participantId   Int
-  title           String      @unique
-  organizer       User        @relation(fields: [organizerId], references: [id])
-  judge           User        @relation(fields: [judgeId], references: [id])
-  participants    User[]      @relation(fields: [participantId], references: [id])
-
-  @@unique[organizerId, judgeId, participantId]
+  id           Int                     @id @default(autoincrement())
+  organizerId  Int
+  judgeId      Int
+  title        String                  @unique
+  organizer    User                    @relation("TournamentOrganizer", fields: [organizerId], references: [id])
+  judge        User                    @relation("TournamentJudge", fields: [judgeId], references: [id])
+  participants TournamentParticipant[]
 }
+
+model TournamentParticipant {
+  tournamentId Int
+  userId       Int
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+  user         User       @relation(fields: [userId], references: [id])
+
+  @@id([tournamentId, userId])
+}
+
+
+/* what to run in the terminal after making changes to the schema
+npx prisma contract emit
+npx prisma migration plan --name <change>
+npx prisma db migrate
+*/

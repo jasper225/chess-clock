@@ -9,8 +9,9 @@
     ],
     "strict": true,
     "skipLibCheck": true,
-    "esModuleInterop": true,
-    "outDir": "dist"
+    "outDir": "dist",
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
   },
   "include": [
     "**/*.ts"
