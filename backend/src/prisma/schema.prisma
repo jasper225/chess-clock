@@ -28,6 +28,7 @@ model Tournament {
   organizer    User                    @relation("TournamentOrganizer", fields: [organizerId], references: [id])
   judge        User                    @relation("TournamentJudge", fields: [judgeId], references: [id])
   participants TournamentParticipant[]
+  games        TournamentGame[]
 }
 
 model TournamentParticipant {
@@ -39,9 +40,30 @@ model TournamentParticipant {
   @@id([tournamentId, userId])
 }
 
+model TournamentGame {
+  tournamentId  Int
+  gameId        Int
+
+}
+
+model ClockSettings {
+  player1timer       Int
+  player2timer       Int
+  gameTimer          Int
+}
+
+
+
+model GameTime {
+  player1id          TournamentParticipant  @relation(fields: )    
+  player2id          TournamentParticipant  @relation(fields: )
+  gameId             TournamentGame         @relation(fields: )
+}
+
 
 /* what to run in the terminal after making changes to the schema
 npx prisma contract emit
 npx prisma migration plan --name <change>
 npx prisma db migrate
 */
+
