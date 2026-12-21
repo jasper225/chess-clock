@@ -4,8 +4,20 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "ClockSettings": {
+      "model": "ClockSettings",
+      "namespace": "public"
+    },
+    "GameTime": {
+      "model": "GameTime",
+      "namespace": "public"
+    },
     "Tournament": {
       "model": "Tournament",
+      "namespace": "public"
+    },
+    "TournamentGame": {
+      "model": "TournamentGame",
       "namespace": "public"
     },
     "TournamentParticipant": {
@@ -40,6 +52,122 @@
           }
         },
         "models": {
+          "ClockSettings": {
+            "fields": {
+              "increment": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "initialTime": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tournamentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "tournament": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tournamentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tournament",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "increment": {
+                  "column": "increment"
+                },
+                "initialTime": {
+                  "column": "initialTime"
+                },
+                "tournamentId": {
+                  "column": "tournamentId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "ClockSettings"
+            }
+          },
+          "GameTime": {
+            "fields": {
+              "gameId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "player1TimeLeft": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "player2TimeLeft": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "game": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "gameId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "TournamentGame",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "gameId": {
+                  "column": "gameId"
+                },
+                "player1TimeLeft": {
+                  "column": "player1TimeLeft"
+                },
+                "player2TimeLeft": {
+                  "column": "player2TimeLeft"
+                }
+              },
+              "namespaceId": "public",
+              "table": "GameTime"
+            }
+          },
           "Tournament": {
             "fields": {
               "id": {
@@ -72,6 +200,37 @@
               }
             },
             "relations": {
+              "ClockSettings": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tournamentId"
+                  ]
+                },
+                "to": {
+                  "model": "ClockSettings",
+                  "namespace": "public"
+                }
+              },
+              "games": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "tournamentId"
+                  ]
+                },
+                "to": {
+                  "model": "TournamentGame",
+                  "namespace": "public"
+                }
+              },
               "judge": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -139,6 +298,126 @@
               "table": "Tournament"
             }
           },
+          "TournamentGame": {
+            "fields": {
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "player1Id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "player2Id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "tournamentId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "clock": {
+                "cardinality": "1:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "gameId"
+                  ]
+                },
+                "to": {
+                  "model": "GameTime",
+                  "namespace": "public"
+                }
+              },
+              "player1": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tournamentId",
+                    "player1Id"
+                  ],
+                  "targetFields": [
+                    "tournamentId",
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "TournamentParticipant",
+                  "namespace": "public"
+                }
+              },
+              "player2": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tournamentId",
+                    "player2Id"
+                  ],
+                  "targetFields": [
+                    "tournamentId",
+                    "userId"
+                  ]
+                },
+                "to": {
+                  "model": "TournamentParticipant",
+                  "namespace": "public"
+                }
+              },
+              "tournament": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "tournamentId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Tournament",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "id": {
+                  "column": "id"
+                },
+                "player1Id": {
+                  "column": "player1Id"
+                },
+                "player2Id": {
+                  "column": "player2Id"
+                },
+                "tournamentId": {
+                  "column": "tournamentId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "TournamentGame"
+            }
+          },
           "TournamentParticipant": {
             "fields": {
               "tournamentId": {
@@ -157,6 +436,40 @@
               }
             },
             "relations": {
+              "gamesAsPlayer1": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tournamentId",
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "tournamentId",
+                    "player1Id"
+                  ]
+                },
+                "to": {
+                  "model": "TournamentGame",
+                  "namespace": "public"
+                }
+              },
+              "gamesAsPlayer2": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "tournamentId",
+                    "userId"
+                  ],
+                  "targetFields": [
+                    "tournamentId",
+                    "player2Id"
+                  ]
+                },
+                "to": {
+                  "model": "TournamentGame",
+                  "namespace": "public"
+                }
+              },
               "tournament": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -231,6 +544,13 @@
               },
               "name": {
                 "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "passwordHash": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -328,6 +648,9 @@
                 "name": {
                   "column": "name"
                 },
+                "passwordHash": {
+                  "column": "passwordHash"
+                },
                 "role": {
                   "column": "role"
                 },
@@ -351,6 +674,104 @@
       "public": {
         "entries": {
           "table": {
+            "ClockSettings": {
+              "columns": {
+                "increment": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "initialTime": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "tournamentId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "source": {
+                    "columns": [
+                      "tournamentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "ClockSettings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tournament"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "tournamentId"
+                ]
+              },
+              "uniques": []
+            },
+            "GameTime": {
+              "columns": {
+                "gameId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "player1TimeLeft": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "player2TimeLeft": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "primaryKey": true
+                  },
+                  "source": {
+                    "columns": [
+                      "gameId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "GameTime"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TournamentGame"
+                  }
+                }
+              ],
+              "indexes": [],
+              "primaryKey": {
+                "columns": [
+                  "gameId"
+                ]
+              },
+              "uniques": []
+            },
             "Tournament": {
               "columns": {
                 "id": {
@@ -448,6 +869,131 @@
                   ]
                 }
               ]
+            },
+            "TournamentGame": {
+              "columns": {
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "player1Id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "player2Id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "tournamentId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "TournamentGame_tournamentId_idx_d0bd97a6"
+                  },
+                  "source": {
+                    "columns": [
+                      "tournamentId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TournamentGame"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Tournament"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "TournamentGame_tournamentId_player1Id_idx_f42efec2"
+                  },
+                  "source": {
+                    "columns": [
+                      "tournamentId",
+                      "player1Id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TournamentGame"
+                  },
+                  "target": {
+                    "columns": [
+                      "tournamentId",
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TournamentParticipant"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "TournamentGame_tournamentId_player2Id_idx_686fb976"
+                  },
+                  "source": {
+                    "columns": [
+                      "tournamentId",
+                      "player2Id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TournamentGame"
+                  },
+                  "target": {
+                    "columns": [
+                      "tournamentId",
+                      "userId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "TournamentParticipant"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "tournamentId"
+                  ],
+                  "name": "TournamentGame_tournamentId_idx_d0bd97a6",
+                  "prefix": "TournamentGame_tournamentId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tournamentId",
+                    "player1Id"
+                  ],
+                  "name": "TournamentGame_tournamentId_player1Id_idx_f42efec2",
+                  "prefix": "TournamentGame_tournamentId_player1Id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "tournamentId",
+                    "player2Id"
+                  ],
+                  "name": "TournamentGame_tournamentId_player2Id_idx_686fb976",
+                  "prefix": "TournamentGame_tournamentId_player2Id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "TournamentParticipant": {
               "columns": {
@@ -568,6 +1114,11 @@
                   "dataType": "pg/text",
                   "nullable": true
                 },
+                "passwordHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "role": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -628,7 +1179,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "77026e35010be143da506c521f593c69eb65e226f3487ee10702cd833a90ede6"
+    "storageHash": "304d5a6332f6fc67d4cd154e618cbae7a7d7cbe0cd4104cd8cdbc48f35498b66"
   },
   "execution": {
     "executionHash": "9a5883a46a0f8f232598bc988951650620bebba27bb6d25c01513cb5e3fd94b9",

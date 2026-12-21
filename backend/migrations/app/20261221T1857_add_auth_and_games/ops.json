@@ -1,0 +1,636 @@
+[
+  {
+    "id": "table.ClockSettings",
+    "label": "Create table \"ClockSettings\"",
+    "summary": "Creates table \"ClockSettings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "ClockSettings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ClockSettings\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"ClockSettings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ClockSettings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ClockSettings\"",
+        "sql": "CREATE TABLE \"public\".\"ClockSettings\" (\n  \"increment\" int4 DEFAULT 0 NOT NULL,\n  \"initialTime\" int4 NOT NULL,\n  \"tournamentId\" int4 NOT NULL,\n  PRIMARY KEY (\"tournamentId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ClockSettings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"ClockSettings\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ClockSettings\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.GameTime",
+    "label": "Create table \"GameTime\"",
+    "summary": "Creates table \"GameTime\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "GameTime"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"GameTime\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"GameTime\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"GameTime\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"GameTime\"",
+        "sql": "CREATE TABLE \"public\".\"GameTime\" (\n  \"gameId\" int4 NOT NULL,\n  \"player1TimeLeft\" int4 NOT NULL,\n  \"player2TimeLeft\" int4 NOT NULL,\n  PRIMARY KEY (\"gameId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"GameTime\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"GameTime\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"GameTime\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.TournamentGame",
+    "label": "Create table \"TournamentGame\"",
+    "summary": "Creates table \"TournamentGame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TournamentGame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"TournamentGame\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"TournamentGame\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"TournamentGame\"",
+        "sql": "CREATE TABLE \"public\".\"TournamentGame\" (\n  \"id\" SERIAL NOT NULL,\n  \"player1Id\" int4 NOT NULL,\n  \"player2Id\" int4 NOT NULL,\n  \"tournamentId\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"TournamentGame\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"TournamentGame\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.User.passwordHash",
+    "label": "Add column passwordHash to User",
+    "summary": "Adds column passwordHash to table User",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "User"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"passwordHash\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "passwordHash"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"passwordHash\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"passwordHash\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ADD COLUMN \"passwordHash\" text DEFAULT ('') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"passwordHash\"",
+        "sql": "ALTER TABLE \"public\".\"User\" ALTER COLUMN \"passwordHash\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"passwordHash\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "passwordHash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"passwordHash\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"passwordHash\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "passwordHash",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"passwordHash\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "passwordHash"
+        ]
+      },
+      {
+        "description": "verify column \"passwordHash\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "User",
+          "passwordHash",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TournamentGame.TournamentGame_tournamentId_idx_d0bd97a6",
+    "label": "Create index \"TournamentGame_tournamentId_idx_d0bd97a6\" on \"TournamentGame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TournamentGame_tournamentId_idx_d0bd97a6",
+        "table": "TournamentGame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TournamentGame_tournamentId_idx_d0bd97a6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame_tournamentId_idx_d0bd97a6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TournamentGame_tournamentId_idx_d0bd97a6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TournamentGame_tournamentId_idx_d0bd97a6\"",
+        "sql": "CREATE INDEX \"TournamentGame_tournamentId_idx_d0bd97a6\" ON \"public\".\"TournamentGame\" (\"tournamentId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TournamentGame_tournamentId_idx_d0bd97a6\" exists on \"TournamentGame\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame_tournamentId_idx_d0bd97a6\"",
+          "i",
+          "I",
+          "\"public\".\"TournamentGame\"",
+          "btree",
+          "[\"tournamentId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TournamentGame.TournamentGame_tournamentId_player1Id_idx_f42efec2",
+    "label": "Create index \"TournamentGame_tournamentId_player1Id_idx_f42efec2\" on \"TournamentGame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TournamentGame_tournamentId_player1Id_idx_f42efec2",
+        "table": "TournamentGame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TournamentGame_tournamentId_player1Id_idx_f42efec2\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame_tournamentId_player1Id_idx_f42efec2\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TournamentGame_tournamentId_player1Id_idx_f42efec2\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TournamentGame_tournamentId_player1Id_idx_f42efec2\"",
+        "sql": "CREATE INDEX \"TournamentGame_tournamentId_player1Id_idx_f42efec2\" ON \"public\".\"TournamentGame\" (\"tournamentId\", \"player1Id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TournamentGame_tournamentId_player1Id_idx_f42efec2\" exists on \"TournamentGame\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame_tournamentId_player1Id_idx_f42efec2\"",
+          "i",
+          "I",
+          "\"public\".\"TournamentGame\"",
+          "btree",
+          "[\"tournamentId\",\"player1Id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.TournamentGame.TournamentGame_tournamentId_player2Id_idx_686fb976",
+    "label": "Create index \"TournamentGame_tournamentId_player2Id_idx_686fb976\" on \"TournamentGame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "TournamentGame_tournamentId_player2Id_idx_686fb976",
+        "table": "TournamentGame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"TournamentGame_tournamentId_player2Id_idx_686fb976\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame_tournamentId_player2Id_idx_686fb976\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"TournamentGame_tournamentId_player2Id_idx_686fb976\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"TournamentGame_tournamentId_player2Id_idx_686fb976\"",
+        "sql": "CREATE INDEX \"TournamentGame_tournamentId_player2Id_idx_686fb976\" ON \"public\".\"TournamentGame\" (\"tournamentId\", \"player2Id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"TournamentGame_tournamentId_player2Id_idx_686fb976\" exists on \"TournamentGame\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"TournamentGame_tournamentId_player2Id_idx_686fb976\"",
+          "i",
+          "I",
+          "\"public\".\"TournamentGame\"",
+          "btree",
+          "[\"tournamentId\",\"player2Id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.ClockSettings.ClockSettings_tournamentId_fkey",
+    "label": "Add foreign key \"ClockSettings_tournamentId_fkey\" on \"ClockSettings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "ClockSettings_tournamentId_fkey",
+        "table": "ClockSettings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"ClockSettings_tournamentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "ClockSettings_tournamentId_fkey",
+          "public",
+          "\"public\".\"ClockSettings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"ClockSettings_tournamentId_fkey\" on \"ClockSettings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"ClockSettings_tournamentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"ClockSettings\"\nADD CONSTRAINT \"ClockSettings_tournamentId_fkey\"\nFOREIGN KEY (\"tournamentId\")\nREFERENCES \"public\".\"Tournament\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"ClockSettings_tournamentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "ClockSettings_tournamentId_fkey",
+          "public",
+          "\"public\".\"ClockSettings\"",
+          "f",
+          "[\"tournamentId\"]",
+          "\"public\".\"Tournament\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.GameTime.GameTime_gameId_fkey",
+    "label": "Add foreign key \"GameTime_gameId_fkey\" on \"GameTime\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "GameTime_gameId_fkey",
+        "table": "GameTime"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"GameTime_gameId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "GameTime_gameId_fkey",
+          "public",
+          "\"public\".\"GameTime\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"GameTime_gameId_fkey\" on \"GameTime\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"GameTime_gameId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"GameTime\"\nADD CONSTRAINT \"GameTime_gameId_fkey\"\nFOREIGN KEY (\"gameId\")\nREFERENCES \"public\".\"TournamentGame\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"GameTime_gameId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "GameTime_gameId_fkey",
+          "public",
+          "\"public\".\"GameTime\"",
+          "f",
+          "[\"gameId\"]",
+          "\"public\".\"TournamentGame\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TournamentGame.TournamentGame_tournamentId_fkey",
+    "label": "Add foreign key \"TournamentGame_tournamentId_fkey\" on \"TournamentGame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TournamentGame_tournamentId_fkey",
+        "table": "TournamentGame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TournamentGame_tournamentId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TournamentGame_tournamentId_fkey",
+          "public",
+          "\"public\".\"TournamentGame\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"TournamentGame_tournamentId_fkey\" on \"TournamentGame\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TournamentGame_tournamentId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TournamentGame\"\nADD CONSTRAINT \"TournamentGame_tournamentId_fkey\"\nFOREIGN KEY (\"tournamentId\")\nREFERENCES \"public\".\"Tournament\" (\"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TournamentGame_tournamentId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "TournamentGame_tournamentId_fkey",
+          "public",
+          "\"public\".\"TournamentGame\"",
+          "f",
+          "[\"tournamentId\"]",
+          "\"public\".\"Tournament\"",
+          "[\"id\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TournamentGame.TournamentGame_tournamentId_player1Id_fkey",
+    "label": "Add foreign key \"TournamentGame_tournamentId_player1Id_fkey\" on \"TournamentGame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TournamentGame_tournamentId_player1Id_fkey",
+        "table": "TournamentGame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TournamentGame_tournamentId_player1Id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TournamentGame_tournamentId_player1Id_fkey",
+          "public",
+          "\"public\".\"TournamentGame\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"TournamentGame_tournamentId_player1Id_fkey\" on \"TournamentGame\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TournamentGame_tournamentId_player1Id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TournamentGame\"\nADD CONSTRAINT \"TournamentGame_tournamentId_player1Id_fkey\"\nFOREIGN KEY (\"tournamentId\", \"player1Id\")\nREFERENCES \"public\".\"TournamentParticipant\" (\"tournamentId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TournamentGame_tournamentId_player1Id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "TournamentGame_tournamentId_player1Id_fkey",
+          "public",
+          "\"public\".\"TournamentGame\"",
+          "f",
+          "[\"tournamentId\",\"player1Id\"]",
+          "\"public\".\"TournamentParticipant\"",
+          "[\"tournamentId\",\"userId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.TournamentGame.TournamentGame_tournamentId_player2Id_fkey",
+    "label": "Add foreign key \"TournamentGame_tournamentId_player2Id_fkey\" on \"TournamentGame\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "TournamentGame_tournamentId_player2Id_fkey",
+        "table": "TournamentGame"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"TournamentGame_tournamentId_player2Id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "TournamentGame_tournamentId_player2Id_fkey",
+          "public",
+          "\"public\".\"TournamentGame\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"TournamentGame_tournamentId_player2Id_fkey\" on \"TournamentGame\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"TournamentGame_tournamentId_player2Id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"TournamentGame\"\nADD CONSTRAINT \"TournamentGame_tournamentId_player2Id_fkey\"\nFOREIGN KEY (\"tournamentId\", \"player2Id\")\nREFERENCES \"public\".\"TournamentParticipant\" (\"tournamentId\", \"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"TournamentGame_tournamentId_player2Id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "TournamentGame_tournamentId_player2Id_fkey",
+          "public",
+          "\"public\".\"TournamentGame\"",
+          "f",
+          "[\"tournamentId\",\"player2Id\"]",
+          "\"public\".\"TournamentParticipant\"",
+          "[\"tournamentId\",\"userId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

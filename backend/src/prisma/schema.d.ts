@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'77026e35010be143da506c521f593c69eb65e226f3487ee10702cd833a90ede6'>;
+  StorageHashBase<'304d5a6332f6fc67d4cd154e618cbae7a7d7cbe0cd4104cd8cdbc48f35498b66'>;
 export type ExecutionHash =
   ExecutionHashBase<'9a5883a46a0f8f232598bc988951650620bebba27bb6d25c01513cb5e3fd94b9'>;
 export type ProfileHash =
@@ -324,28 +324,58 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
+  export type public_ClockSettings = {
+    increment: FieldOutputTypes['public']['ClockSettings']['increment'];
+    initialTime: FieldOutputTypes['public']['ClockSettings']['initialTime'];
+    tournamentId: FieldOutputTypes['public']['ClockSettings']['tournamentId'];
+    tournament: public_Tournament;
+    readonly [RelationKeys]?: 'tournament';
+  };
+  export type public_GameTime = {
+    gameId: FieldOutputTypes['public']['GameTime']['gameId'];
+    player1TimeLeft: FieldOutputTypes['public']['GameTime']['player1TimeLeft'];
+    player2TimeLeft: FieldOutputTypes['public']['GameTime']['player2TimeLeft'];
+    game: public_TournamentGame;
+    readonly [RelationKeys]?: 'game';
+  };
   export type public_Tournament = {
     id: FieldOutputTypes['public']['Tournament']['id'];
     judgeId: FieldOutputTypes['public']['Tournament']['judgeId'];
     organizerId: FieldOutputTypes['public']['Tournament']['organizerId'];
     title: FieldOutputTypes['public']['Tournament']['title'];
+    ClockSettings: public_ClockSettings | null;
+    games: public_TournamentGame[];
     judge: public_User;
     organizer: public_User;
     participants: public_TournamentParticipant[];
-    readonly [RelationKeys]?: 'judge' | 'organizer' | 'participants';
+    readonly [RelationKeys]?: 'ClockSettings' | 'games' | 'judge' | 'organizer' | 'participants';
+  };
+  export type public_TournamentGame = {
+    id: FieldOutputTypes['public']['TournamentGame']['id'];
+    player1Id: FieldOutputTypes['public']['TournamentGame']['player1Id'];
+    player2Id: FieldOutputTypes['public']['TournamentGame']['player2Id'];
+    tournamentId: FieldOutputTypes['public']['TournamentGame']['tournamentId'];
+    clock: public_GameTime | null;
+    player1: public_TournamentParticipant;
+    player2: public_TournamentParticipant;
+    tournament: public_Tournament;
+    readonly [RelationKeys]?: 'clock' | 'player1' | 'player2' | 'tournament';
   };
   export type public_TournamentParticipant = {
     tournamentId: FieldOutputTypes['public']['TournamentParticipant']['tournamentId'];
     userId: FieldOutputTypes['public']['TournamentParticipant']['userId'];
+    gamesAsPlayer1: public_TournamentGame[];
+    gamesAsPlayer2: public_TournamentGame[];
     tournament: public_Tournament;
     user: public_User;
-    readonly [RelationKeys]?: 'tournament' | 'user';
+    readonly [RelationKeys]?: 'gamesAsPlayer1' | 'gamesAsPlayer2' | 'tournament' | 'user';
   };
   export type public_User = {
     createdAt: FieldOutputTypes['public']['User']['createdAt'];
     email: FieldOutputTypes['public']['User']['email'];
     id: FieldOutputTypes['public']['User']['id'];
     name: FieldOutputTypes['public']['User']['name'];
+    passwordHash: FieldOutputTypes['public']['User']['passwordHash'];
     role: FieldOutputTypes['public']['User']['role'];
     updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
     username: FieldOutputTypes['public']['User']['username'];
@@ -358,7 +388,10 @@ export namespace Models {
 
 export declare const models: {
   public: {
+    ClockSettings: Models.public_ClockSettings;
+    GameTime: Models.public_GameTime;
     Tournament: Models.public_Tournament;
+    TournamentGame: Models.public_TournamentGame;
     TournamentParticipant: Models.public_TournamentParticipant;
     User: Models.public_User;
   };
@@ -382,6 +415,88 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly ClockSettings: {
+              columns: {
+                readonly increment: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly initialTime: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tournamentId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['tournamentId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'ClockSettings';
+                    readonly columns: readonly ['tournamentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tournament';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly GameTime: {
+              columns: {
+                readonly gameId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly player1TimeLeft: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly player2TimeLeft: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['gameId'] };
+              uniques: readonly [];
+              indexes: readonly [];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'GameTime';
+                    readonly columns: readonly ['gameId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TournamentGame';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Tournament: {
               columns: {
                 readonly id: {
@@ -452,6 +567,98 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'User';
                     readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly TournamentGame: {
+              columns: {
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly player1Id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly player2Id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tournamentId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'TournamentGame_tournamentId_idx_d0bd97a6';
+                  readonly prefix: 'TournamentGame_tournamentId_idx';
+                  readonly columns: readonly ['tournamentId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TournamentGame_tournamentId_player1Id_idx_f42efec2';
+                  readonly prefix: 'TournamentGame_tournamentId_player1Id_idx';
+                  readonly columns: readonly ['tournamentId', 'player1Id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'TournamentGame_tournamentId_player2Id_idx_686fb976';
+                  readonly prefix: 'TournamentGame_tournamentId_player2Id_idx';
+                  readonly columns: readonly ['tournamentId', 'player2Id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TournamentGame';
+                    readonly columns: readonly ['tournamentId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Tournament';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TournamentGame';
+                    readonly columns: readonly ['tournamentId', 'player1Id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TournamentParticipant';
+                    readonly columns: readonly ['tournamentId', 'userId'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TournamentGame';
+                    readonly columns: readonly ['tournamentId', 'player2Id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'TournamentParticipant';
+                    readonly columns: readonly ['tournamentId', 'userId'];
                   };
                 },
               ];
@@ -546,6 +753,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly passwordHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly role: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
@@ -592,9 +805,18 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly ClockSettings: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ClockSettings';
+    };
+    readonly GameTime: { readonly namespace: 'public' & NamespaceId; readonly model: 'GameTime' };
     readonly Tournament: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'Tournament';
+    };
+    readonly TournamentGame: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TournamentGame';
     };
     readonly TournamentParticipant: {
       readonly namespace: 'public' & NamespaceId;
@@ -606,6 +828,84 @@ type ContractBase = Omit<
     readonly namespaces: {
       readonly public: {
         readonly models: {
+          readonly ClockSettings: {
+            readonly fields: {
+              readonly increment: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly initialTime: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tournamentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly tournament: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Tournament';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tournamentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'ClockSettings';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly increment: { readonly column: 'increment' };
+                readonly initialTime: { readonly column: 'initialTime' };
+                readonly tournamentId: { readonly column: 'tournamentId' };
+              };
+            };
+          };
+          readonly GameTime: {
+            readonly fields: {
+              readonly gameId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly player1TimeLeft: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly player2TimeLeft: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly game: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TournamentGame';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['gameId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'GameTime';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly gameId: { readonly column: 'gameId' };
+                readonly player1TimeLeft: { readonly column: 'player1TimeLeft' };
+                readonly player2TimeLeft: { readonly column: 'player2TimeLeft' };
+              };
+            };
+          };
           readonly Tournament: {
             readonly fields: {
               readonly id: {
@@ -626,6 +926,29 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly ClockSettings: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ClockSettings';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tournamentId'];
+                };
+              };
+              readonly games: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TournamentGame';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['tournamentId'];
+                };
+              };
               readonly judge: {
                 readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
                 readonly cardinality: 'N:1';
@@ -667,6 +990,86 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly TournamentGame: {
+            readonly fields: {
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly player1Id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly player2Id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tournamentId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly clock: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'GameTime';
+                };
+                readonly cardinality: '1:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['gameId'];
+                };
+              };
+              readonly player1: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TournamentParticipant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tournamentId', 'player1Id'];
+                  readonly targetFields: readonly ['tournamentId', 'userId'];
+                };
+              };
+              readonly player2: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TournamentParticipant';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tournamentId', 'player2Id'];
+                  readonly targetFields: readonly ['tournamentId', 'userId'];
+                };
+              };
+              readonly tournament: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Tournament';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['tournamentId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'TournamentGame';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly id: { readonly column: 'id' };
+                readonly player1Id: { readonly column: 'player1Id' };
+                readonly player2Id: { readonly column: 'player2Id' };
+                readonly tournamentId: { readonly column: 'tournamentId' };
+              };
+            };
+          };
           readonly TournamentParticipant: {
             readonly fields: {
               readonly tournamentId: {
@@ -679,6 +1082,28 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly gamesAsPlayer1: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TournamentGame';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['tournamentId', 'userId'];
+                  readonly targetFields: readonly ['tournamentId', 'player1Id'];
+                };
+              };
+              readonly gamesAsPlayer2: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TournamentGame';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['tournamentId', 'userId'];
+                  readonly targetFields: readonly ['tournamentId', 'player2Id'];
+                };
+              };
               readonly tournament: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -730,6 +1155,10 @@ type ContractBase = Omit<
               };
               readonly name: {
                 readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly passwordHash: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly role: {
@@ -792,6 +1221,7 @@ type ContractBase = Omit<
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
+                readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly role: { readonly column: 'role' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly username: { readonly column: 'username' };

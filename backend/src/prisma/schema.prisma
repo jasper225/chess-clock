@@ -7,13 +7,14 @@ enum Role {
 }
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  createdAt DateTime           @default(now()) @onCreate(now())
-  role      Role               @default(PARTICIPANT)
-  updatedAt temporal.UpdatedAt
+  id            Int                @id @default(autoincrement())
+  email         String             @unique
+  passwordHash  String
+  username      String?
+  name          String?
+  createdAt     DateTime           @default(now()) @onCreate(now())
+  role          Role               @default(PARTICIPANT)
+  updatedAt     temporal.UpdatedAt
 
   organizedTournaments Tournament[]            @relation("TournamentOrganizer")
   judgedTournaments    Tournament[]            @relation("TournamentJudge")
@@ -21,43 +22,53 @@ model User {
 }
 
 model Tournament {
-  id           Int                     @id @default(autoincrement())
-  organizerId  Int
-  judgeId      Int
-  title        String                  @unique
-  organizer    User                    @relation("TournamentOrganizer", fields: [organizerId], references: [id])
-  judge        User                    @relation("TournamentJudge", fields: [judgeId], references: [id])
-  participants TournamentParticipant[]
-  games        TournamentGame[]
+  id            Int                     @id @default(autoincrement())
+  organizerId   Int
+  judgeId       Int
+  title         String                  @unique
+  organizer     User                    @relation("TournamentOrganizer", fields: [organizerId], references: [id])
+  judge         User                    @relation("TournamentJudge", fields: [judgeId], references: [id])
+  participants  TournamentParticipant[]
+  games         TournamentGame[]
+  ClockSettings ClockSettings?
 }
 
 model TournamentParticipant {
-  tournamentId Int
-  userId       Int
-  tournament   Tournament @relation(fields: [tournamentId], references: [id])
-  user         User       @relation(fields: [userId], references: [id])
+  tournamentId   Int
+  userId         Int
+  tournament     Tournament       @relation(fields: [tournamentId], references: [id])
+  user           User             @relation(fields: [userId], references: [id])
+  gamesAsPlayer1 TournamentGame[] @relation("GamePlayer1")
+  gamesAsPlayer2 TournamentGame[] @relation("GamePlayer2")
 
   @@id([tournamentId, userId])
 }
 
 model TournamentGame {
+  id            Int                     @id @default(autoincrement())
   tournamentId  Int
-  gameId        Int
-
+  player1Id     Int
+  player2Id     Int
+  tournament    Tournament              @relation(fields: [tournamentId], references: [id])
+  player1       TournamentParticipant   @relation("GamePlayer1", fields: [tournamentId, player1Id], references: [tournamentId, userId])
+  player2       TournamentParticipant   @relation("GamePlayer2", fields: [tournamentId, player2Id], references: [tournamentId, userId])
+  clock         GameTime?
 }
 
 model ClockSettings {
-  player1timer       Int
-  player2timer       Int
-  gameTimer          Int
+  tournamentId    Int @id
+  initialTime     Int
+  increment       Int @default(0)
+  tournament      Tournament            @relation(fields: [tournamentId], references: [id])
 }
 
 
 
 model GameTime {
-  player1id          TournamentParticipant  @relation(fields: )    
-  player2id          TournamentParticipant  @relation(fields: )
-  gameId             TournamentGame         @relation(fields: )
+  gameId             Int @id
+  player1TimeLeft    Int
+  player2TimeLeft    Int            
+  game               TournamentGame     @relation(fields: [gameId], references: [id])
 }
 
 
