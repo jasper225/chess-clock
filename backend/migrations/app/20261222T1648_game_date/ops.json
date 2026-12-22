@@ -1,0 +1,237 @@
+[
+  {
+    "id": "renameColumn.GameTime.player1TimeLeft",
+    "label": "Rename column \"GameTime\".\"player1TimeLeft\" to \"player1Time\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "player1Time",
+        "table": "GameTime"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"player1TimeLeft\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player1TimeLeft"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"player1TimeLeft\" on \"GameTime\""
+        }
+      },
+      {
+        "description": "ensure column \"player1Time\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player1Time"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"player1Time\" on \"GameTime\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"player1TimeLeft\" to \"player1Time\"",
+        "sql": "ALTER TABLE \"public\".\"GameTime\" RENAME COLUMN \"player1TimeLeft\" TO \"player1Time\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"player1Time\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player1Time"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"player1Time\" on \"GameTime\""
+        }
+      },
+      {
+        "description": "verify column \"player1TimeLeft\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player1TimeLeft"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"player1TimeLeft\" on \"GameTime\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "renameColumn.GameTime.player2TimeLeft",
+    "label": "Rename column \"GameTime\".\"player2TimeLeft\" to \"player2Time\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "player2Time",
+        "table": "GameTime"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"player2TimeLeft\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player2TimeLeft"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"player2TimeLeft\" on \"GameTime\""
+        }
+      },
+      {
+        "description": "ensure column \"player2Time\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player2Time"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"player2Time\" on \"GameTime\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "rename column \"player2TimeLeft\" to \"player2Time\"",
+        "sql": "ALTER TABLE \"public\".\"GameTime\" RENAME COLUMN \"player2TimeLeft\" TO \"player2Time\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"player2Time\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player2Time"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"player2Time\" on \"GameTime\""
+        }
+      },
+      {
+        "description": "verify column \"player2TimeLeft\" no longer exists",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "GameTime",
+          "player2TimeLeft"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"player2TimeLeft\" on \"GameTime\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.TournamentGame.date",
+    "label": "Add column date to TournamentGame",
+    "summary": "Adds column date to table TournamentGame",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "TournamentGame"
+      }
+    },
+    "operationClass": "additive",
+    "precheck": [
+      {
+        "description": "ensure column \"date\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TournamentGame",
+          "date"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"date\" on \"TournamentGame\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"date\"",
+        "sql": "ALTER TABLE \"public\".\"TournamentGame\" ADD COLUMN \"date\" timestamptz(3) DEFAULT ('epoch') NOT NULL"
+      },
+      {
+        "description": "drop temporary default from column \"date\"",
+        "sql": "ALTER TABLE \"public\".\"TournamentGame\" ALTER COLUMN \"date\" DROP DEFAULT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"date\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "TournamentGame",
+          "date"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"date\" on \"TournamentGame\""
+        }
+      },
+      {
+        "description": "verify column \"date\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "TournamentGame",
+          "date",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"date\" has no default after temporary default removal",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"column_default\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "public",
+          "TournamentGame",
+          "date"
+        ]
+      },
+      {
+        "description": "verify column \"date\" has type \"timestamp(3) with time zone\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "TournamentGame",
+          "date",
+          "timestamp(3) with time zone"
+        ]
+      }
+    ]
+  }
+]

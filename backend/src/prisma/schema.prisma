@@ -10,8 +10,8 @@ model User {
   id            Int                @id @default(autoincrement())
   email         String             @unique
   passwordHash  String
-  username      String?
-  name          String?
+  firstName     String
+  lastName      String
   createdAt     DateTime           @default(now()) @onCreate(now())
   role          Role               @default(PARTICIPANT)
   updatedAt     temporal.UpdatedAt
@@ -49,6 +49,7 @@ model TournamentGame {
   tournamentId  Int
   player1Id     Int
   player2Id     Int
+  date          DateTime
   tournament    Tournament              @relation(fields: [tournamentId], references: [id])
   player1       TournamentParticipant   @relation("GamePlayer1", fields: [tournamentId, player1Id], references: [tournamentId, userId])
   player2       TournamentParticipant   @relation("GamePlayer2", fields: [tournamentId, player2Id], references: [tournamentId, userId])
@@ -66,8 +67,8 @@ model ClockSettings {
 
 model GameTime {
   gameId             Int @id
-  player1TimeLeft    Int
-  player2TimeLeft    Int            
+  player1Time        Int
+  player2Time        Int            
   game               TournamentGame     @relation(fields: [gameId], references: [id])
 }
 

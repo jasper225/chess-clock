@@ -119,14 +119,14 @@
                   "kind": "scalar"
                 }
               },
-              "player1TimeLeft": {
+              "player1Time": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
-              "player2TimeLeft": {
+              "player2Time": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -157,11 +157,11 @@
                 "gameId": {
                   "column": "gameId"
                 },
-                "player1TimeLeft": {
-                  "column": "player1TimeLeft"
+                "player1Time": {
+                  "column": "player1Time"
                 },
-                "player2TimeLeft": {
-                  "column": "player2TimeLeft"
+                "player2Time": {
+                  "column": "player2Time"
                 }
               },
               "namespaceId": "public",
@@ -300,6 +300,16 @@
           },
           "TournamentGame": {
             "fields": {
+              "date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -401,6 +411,9 @@
             },
             "storage": {
               "fields": {
+                "date": {
+                  "column": "date"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -535,6 +548,13 @@
                   "kind": "scalar"
                 }
               },
+              "firstName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -542,8 +562,8 @@
                   "kind": "scalar"
                 }
               },
-              "name": {
-                "nullable": true,
+              "lastName": {
+                "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
                   "kind": "scalar"
@@ -577,13 +597,6 @@
                   "typeParams": {
                     "precision": 3
                   }
-                }
-              },
-              "username": {
-                "nullable": true,
-                "type": {
-                  "codecId": "pg/text@1",
-                  "kind": "scalar"
                 }
               }
             },
@@ -642,11 +655,14 @@
                 "email": {
                   "column": "email"
                 },
+                "firstName": {
+                  "column": "firstName"
+                },
                 "id": {
                   "column": "id"
                 },
-                "name": {
-                  "column": "name"
+                "lastName": {
+                  "column": "lastName"
                 },
                 "passwordHash": {
                   "column": "passwordHash"
@@ -656,9 +672,6 @@
                 },
                 "updatedAt": {
                   "column": "updatedAt"
-                },
-                "username": {
-                  "column": "username"
                 }
               },
               "namespaceId": "public",
@@ -732,12 +745,12 @@
                   "dataType": "pg/int4",
                   "nullable": false
                 },
-                "player1TimeLeft": {
+                "player1Time": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
                 },
-                "player2TimeLeft": {
+                "player2Time": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
@@ -872,6 +885,14 @@
             },
             "TournamentGame": {
               "columns": {
+                "date": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1100,6 +1121,11 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "firstName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -1109,10 +1135,10 @@
                   },
                   "nullable": false
                 },
-                "name": {
+                "lastName": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
-                  "nullable": true
+                  "nullable": false
                 },
                 "passwordHash": {
                   "codecId": "pg/text@1",
@@ -1141,11 +1167,6 @@
                   "typeParams": {
                     "precision": 3
                   }
-                },
-                "username": {
-                  "codecId": "pg/text@1",
-                  "dataType": "pg/text",
-                  "nullable": true
                 }
               },
               "foreignKeys": [],
@@ -1179,7 +1200,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "304d5a6332f6fc67d4cd154e618cbae7a7d7cbe0cd4104cd8cdbc48f35498b66"
+    "storageHash": "68ec2985be77de8a2ae833ff3ad60143faef0ec54aa574bb29ebe98144130896"
   },
   "execution": {
     "executionHash": "9a5883a46a0f8f232598bc988951650620bebba27bb6d25c01513cb5e3fd94b9",
