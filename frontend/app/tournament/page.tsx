@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation";
 
 
 
-export default function Dashboard() {
+export default function TournamentDashboard() {
     const router = useRouter();
-    const [email, setEmail] = useState("");
     const [error, setError] = useState("");
+    const [participants, setParticipants] = useState([]);
+    const [games, setGames] = useState([]);
     
     return (
         <main>
